@@ -1,0 +1,110 @@
+table fact_titles
+	lineageTag: 06a5de15-8210-1647-8598-16b49bf525e1
+
+	column show_id
+		dataType: string
+		isHidden
+		lineageTag: 0177d883-a9b4-586c-1d8f-f656c171416d
+		summarizeBy: none
+		sourceColumn: show_id
+
+	column title
+		dataType: string
+		lineageTag: 459dc88c-fdaf-0ea6-e837-e1431fb105bd
+		summarizeBy: none
+		sourceColumn: title
+
+	column type
+		dataType: string
+		isHidden
+		lineageTag: b8120d76-8754-2eea-da45-54ef3f2e8181
+		summarizeBy: none
+		sourceColumn: type
+
+	column type_es
+		dataType: string
+		lineageTag: 9072f70b-b682-4216-812c-a9093f77163f
+		summarizeBy: none
+		sourceColumn: type_es
+
+	column rating
+		dataType: string
+		lineageTag: 0db5449e-0c9d-37be-fecb-8bec9e0e3a17
+		summarizeBy: none
+		sourceColumn: rating
+
+	column audience
+		dataType: string
+		lineageTag: df081a5f-9819-5a9a-c0ad-98c0f37c43f0
+		summarizeBy: none
+		sourceColumn: audience
+
+	column release_year
+		dataType: int64
+		formatString: 0
+		lineageTag: 6c603aa4-1624-67cd-1ec3-33c523dd3a33
+		summarizeBy: none
+		sourceColumn: release_year
+
+	column date_added
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: fc6bbcae-fe14-55e4-9eca-827b746b2860
+		summarizeBy: none
+		sourceColumn: date_added
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column year_added
+		dataType: int64
+		formatString: 0
+		lineageTag: 636d1f82-41bb-75d6-eec2-5f74eade15ca
+		summarizeBy: none
+		sourceColumn: year_added
+
+	column years_to_netflix
+		dataType: int64
+		formatString: 0
+		lineageTag: 6cc676c3-87cc-4bd5-2378-a926cdea1ead
+		summarizeBy: none
+		sourceColumn: years_to_netflix
+
+	column duration_min
+		dataType: int64
+		formatString: 0
+		lineageTag: 80c53dbe-8d57-9030-dc2c-154d7ca1bbeb
+		summarizeBy: none
+		sourceColumn: duration_min
+
+	column duration_bin
+		dataType: int64
+		formatString: 0
+		lineageTag: 3d5088bb-842b-b24f-1c25-d0e2a12714ad
+		summarizeBy: none
+		sourceColumn: duration_bin
+
+	column seasons
+		dataType: int64
+		formatString: 0
+		lineageTag: 3849132c-8f10-9fd5-4ea8-9d1a71e7949e
+		summarizeBy: none
+		sourceColumn: seasons
+
+	column description
+		dataType: string
+		lineageTag: 9f793324-ba9b-8135-8435-d3f00f6b38b2
+		summarizeBy: none
+		sourceColumn: description
+
+	partition fact_titles = m
+		mode: import
+		source =
+				let
+					Origen = Csv.Document(Web.Contents(pRutaDatos & "fact_titles.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+					Encabezados = Table.PromoteHeaders(Origen, [PromoteAllScalars = true]),
+					VaciosANulo = Table.ReplaceValue(Encabezados, "", null, Replacer.ReplaceValue, {"release_year", "date_added", "year_added", "years_to_netflix", "duration_min", "duration_bin", "seasons"}),
+					Tipos = Table.TransformColumnTypes(VaciosANulo, {{"show_id", type text}, {"title", type text}, {"type", type text}, {"type_es", type text}, {"rating", type text}, {"audience", type text}, {"release_year", Int64.Type}, {"date_added", type date}, {"year_added", Int64.Type}, {"years_to_netflix", Int64.Type}, {"duration_min", Int64.Type}, {"duration_bin", Int64.Type}, {"seasons", Int64.Type}, {"description", type text}}, "en-US")
+				in
+					Tipos
+
+	annotation PBI_ResultType = Table

@@ -1,6 +1,6 @@
 <p align="center">
-  <img src="https://img.shields.io/badge/Power%20BI-Report-E50914?style=for-the-badge&labelColor=141414" alt="Power BI">
-  <img src="https://img.shields.io/badge/DAX-28%20measures-E50914?style=for-the-badge&labelColor=141414" alt="DAX">
+  <img src="https://img.shields.io/badge/Power%20BI-PBIP%20%C2%B7%20TMDL%20%C2%B7%20PBIR-E50914?style=for-the-badge&labelColor=141414" alt="Power BI">
+  <img src="https://img.shields.io/badge/DAX-29%20measures-E50914?style=for-the-badge&labelColor=141414" alt="DAX">
   <img src="https://img.shields.io/badge/Python-pandas%20ETL-3776AB?style=for-the-badge&logo=python&logoColor=white&labelColor=141414" alt="Python">
   <img src="https://img.shields.io/badge/Model-star%20schema%20%2B%20bridges-F5F5F1?style=for-the-badge&labelColor=141414" alt="Star schema">
 </p>
@@ -9,12 +9,17 @@
 
 <p align="center">
   <b>What is in the Netflix catalog, where it comes from and when it arrives: 7,787 titles analyzed in Power BI.</b><br>
-  <sub>Python cleaning · star schema with bridge tables for multi-value fields · 28 DAX measures · 2-page report · choropleth map, weekday × month heatmap and data-backed findings</sub>
+  <sub>Python cleaning · star schema with bridge tables for multi-value fields · 29 DAX measures · 2-page Power BI report (PBIP) · interactive web version with cross-filtering</sub>
+</p>
+
+<p align="center">
+  <a href="https://stanly06.github.io/netflix/"><img src="https://img.shields.io/badge/%E2%96%B6%20Open%20the%20interactive%20report-stanly06.github.io%2Fnetflix-E50914?style=for-the-badge&labelColor=141414" alt="Open the interactive web report"></a>
 </p>
 
 <p align="center">
   <a href="#-key-findings">Findings</a> ·
   <a href="#-dashboard">Dashboard</a> ·
+  <a href="#-open-in-power-bi">Open in Power BI</a> ·
   <a href="#-data-model">Data model</a> ·
   <a href="#-data-preparation">Data preparation</a> ·
   <a href="#-run-it">Run it</a> ·
@@ -42,21 +47,39 @@ Every figure above is produced by the scripts and measures in this repo.
 
 ## 📊 Dashboard
 
-> [!IMPORTANT]
-> The images below are the **design reference**, rendered in Python from the real data. Screenshots of the finished Power BI report and the `.pbix` file will be added to `assets/screenshots/`.
+**[▶ Open the interactive web report](https://stanly06.github.io/netflix/)**. Click any country, heatmap cell, bar or donut segment and every other chart, KPI and finding is filtered, the way Power BI cross-filtering works. The screenshots below were taken from the web version.
 
 <table>
   <tr>
     <td width="50%" valign="top">
-      <img src="assets/design/pagina1_resumen.png" alt="Overview page">
-      <p><b>1 · Overview</b><br><sub>KPI cards, titles by rating, choropleth map by producing country, movies vs series donut, weekday × month heatmap, titles by release year and key findings.</sub></p>
+      <img src="assets/screenshots/web_resumen.webp" alt="Overview page">
+      <p><b>1 · Overview</b><br><sub>KPIs, titles by rating, choropleth map by producing country, movies vs series donut, weekday × month heatmap, titles added per year and findings that recalculate with every filter.</sub></p>
     </td>
     <td width="50%" valign="top">
-      <img src="assets/design/pagina2_contenido_talento.png" alt="Content and talent page">
-      <p><b>2 · Content & talent</b><br><sub>Top genres, movie length distribution, format by country, top directors and actors, and the time between release and arrival on Netflix.</sub></p>
+      <img src="assets/screenshots/web_filtro_india.webp" alt="Overview filtered to India">
+      <p><b>Cross-filtering</b><br><sub>One click on India: 990 titles, 92% movies, 684 directors. Thursday becomes the busiest day instead of Friday.</sub></p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="assets/screenshots/web_contenido_talento.webp" alt="Content and talent page">
+      <p><b>2 · Content & talent</b><br><sub>Top genres, movie length, release years, top directors and actors, and a searchable title table.</sub></p>
+    </td>
+    <td width="50%" valign="top">
+      <img src="assets/design/pagina1_resumen.png" alt="Design reference">
+      <p><b>Design reference</b><br><sub>Layout drawn in Python before building the report. The Power BI report follows it page by page.</sub></p>
     </td>
   </tr>
 </table>
+
+## 🟨 Open in Power BI
+
+The report is stored as a **Power BI project (PBIP)**: the semantic model in TMDL and the report in PBIR, so every table, relationship, measure and visual is readable and versioned in Git.
+
+1. Download or clone the repo and open `Netflix_Content_Intelligence.pbip` in Power BI Desktop.
+2. Refresh. Data loads from this repository on GitHub through the `pRutaDatos` parameter, so no local paths need editing.
+
+Step-by-step instructions, including the preview and map settings: [docs/Abrir_en_Power_BI.md](docs/Abrir_en_Power_BI.md) (Spanish).
 
 ## 🧩 Data model
 
@@ -90,7 +113,7 @@ Fact ↔ bridge relationships use **both-direction filtering**, so selecting a g
 - Computes `years_to_netflix`, the years between release and arrival on Netflix.
 - Explodes country, genre, director and cast into bridge tables. Titles with no country are labeled "Desconocido" so they stay visible when filtering.
 
-**Measures** ([`dax/Netflix_Measures.dax`](dax/Netflix_Measures.dax)): KPIs, shares, YoY growth, cumulative catalog, country ranking and the finding measures (`% Añadidos en viernes`, `% Fuera de EE. UU.`, among others).
+**Measures** (`_Measures` in the model, also in [`dax/Netflix_Measures.dax`](dax/Netflix_Measures.dax)): KPIs, shares, YoY growth, cumulative catalog, Top 10 rankings and the finding measures (`% Añadidos en viernes`, `% Fuera de EE. UU.`, among others).
 
 **Theme** ([`theme/Netflix_Dark.json`](theme/Netflix_Dark.json)): a dark background with the red accent.
 
@@ -105,22 +128,28 @@ Fact ↔ bridge relationships use **both-direction filtering**, so selecting a g
 
 ```bash
 pip install -r requirements.txt
-python scripts/build_model.py   # data/raw -> data/model (star schema)
-python scripts/mockup.py        # design reference images
+python scripts/build_model.py     # data/raw -> data/model (star schema)
+python scripts/build_pbip.py      # Power BI project (TMDL + PBIR)
+python scripts/build_web_data.py  # data for the web version
+python scripts/mockup.py          # design reference images
 ```
 
-Then follow the [step-by-step Power BI build guide](docs/Guia_de_construccion_PowerBI.md) (Spanish).
+To rebuild the report by hand instead, follow the [step-by-step build guide](docs/Guia_de_construccion_PowerBI.md) (Spanish).
 
 ## 📁 Repository structure
 
 ```
+Netflix_Content_Intelligence.pbip            Power BI project (open this)
+Netflix_Content_Intelligence.SemanticModel/  model: tables, relationships, measures (TMDL)
+Netflix_Content_Intelligence.Report/         report: pages and visuals (PBIR)
+web/              interactive web version (ECharts)
 data/raw/         original dataset
 data/model/       cleaned star schema (CSV)
 dax/              DAX measures
 theme/            Power BI theme
-scripts/          Python cleaning and design reference
-docs/             build guide (ES)
-assets/design/    design reference images
+scripts/          Python: cleaning, PBIP and web generation
+docs/             guides (ES)
+assets/           screenshots and design reference
 ```
 
 ## Data source

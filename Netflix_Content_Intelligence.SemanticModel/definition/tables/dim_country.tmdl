@@ -1,0 +1,21 @@
+table dim_country
+	lineageTag: cc936567-17c8-e283-f1c7-c408094357d1
+
+	column country
+		dataType: string
+		dataCategory: Country
+		lineageTag: a8568361-7a5e-7425-080c-33f28504958c
+		summarizeBy: none
+		sourceColumn: country
+
+	partition dim_country = m
+		mode: import
+		source =
+				let
+					Origen = Csv.Document(Web.Contents(pRutaDatos & "dim_country.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+					Encabezados = Table.PromoteHeaders(Origen, [PromoteAllScalars = true]),
+					Tipos = Table.TransformColumnTypes(Encabezados, {{"country", type text}}, "en-US")
+				in
+					Tipos
+
+	annotation PBI_ResultType = Table

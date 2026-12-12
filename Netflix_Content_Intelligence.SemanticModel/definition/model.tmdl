@@ -1,0 +1,23 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_QueryOrder = ["pRutaDatos", "_Measures", "fact_titles", "dim_country", "dim_genre", "dim_director", "dim_actor", "bridge_title_country", "bridge_title_genre", "bridge_title_director", "bridge_title_actor", "dim_calendar"]
+
+ref table _Measures
+ref table fact_titles
+ref table dim_country
+ref table dim_genre
+ref table dim_director
+ref table dim_actor
+ref table bridge_title_country
+ref table bridge_title_genre
+ref table bridge_title_director
+ref table bridge_title_actor
+ref table dim_calendar

@@ -1,0 +1,171 @@
+table _Measures
+	lineageTag: 6a962563-e235-e178-9e66-3e356ac8d9e4
+
+	column Medidas
+		dataType: string
+		isHidden
+		lineageTag: 35992d3d-66c9-7f61-819c-a96ea2bd8462
+		summarizeBy: none
+		sourceColumn: Medidas
+
+	/// Títulos únicos en el contexto actual.
+	measure 'Total Títulos' = DISTINCTCOUNT ( fact_titles[show_id] )
+		formatString: #,0
+		displayFolder: 01 Base
+		lineageTag: 8cc04d66-2e2b-1c7e-307d-28568ae7e6a9
+
+	measure 'Películas' = CALCULATE ( [Total Títulos], fact_titles[type] = "Movie" )
+		formatString: #,0
+		displayFolder: 01 Base
+		lineageTag: 160aae8c-b8bf-8acf-e205-c0026cd83ba8
+
+	measure 'Series' = CALCULATE ( [Total Títulos], fact_titles[type] = "TV Show" )
+		formatString: #,0
+		displayFolder: 01 Base
+		lineageTag: 6237a7da-1239-ad7b-e166-c29bf63bf9e6
+
+	measure '% Películas' = DIVIDE ( [Películas], [Total Títulos] )
+		formatString: 0.0%
+		displayFolder: 01 Base
+		lineageTag: 714a3019-2d26-12ac-988e-49f88f8abdb0
+
+	measure '% Series' = DIVIDE ( [Series], [Total Títulos] )
+		formatString: 0.0%
+		displayFolder: 01 Base
+		lineageTag: d62cfccb-be5a-5e89-7d3a-390a312ecfe8
+
+	/// Países productores, sin contar Desconocido.
+	measure 'Países' = CALCULATE ( DISTINCTCOUNT ( bridge_title_country[country] ), bridge_title_country[country] <> "Desconocido" )
+		formatString: #,0
+		displayFolder: 01 Base
+		lineageTag: 3a0f735d-686c-b898-3d27-9267b013acc7
+
+	measure 'Géneros' = DISTINCTCOUNT ( bridge_title_genre[genre] )
+		formatString: #,0
+		displayFolder: 01 Base
+		lineageTag: 5555557f-0892-551d-5a59-7433c4f34d8d
+
+	measure 'Directores' = DISTINCTCOUNT ( bridge_title_director[director] )
+		formatString: #,0
+		displayFolder: 01 Base
+		lineageTag: 12089ff3-3cd6-7a47-683d-41dbe014beab
+
+	measure 'Actores' = DISTINCTCOUNT ( bridge_title_actor[actor] )
+		formatString: #,0
+		displayFolder: 01 Base
+		lineageTag: ac47b4a1-74a4-a27f-f3f7-9cc44a6c095f
+
+	measure 'Duración media películas (min)' = AVERAGE ( fact_titles[duration_min] )
+		formatString: 0
+		displayFolder: 02 Contenido
+		lineageTag: c0cfe4e2-86a1-c213-b30e-78abdb57fd00
+
+	measure 'Películas de más de 2 h' = CALCULATE ( [Películas], fact_titles[duration_min] > 120 )
+		formatString: #,0
+		displayFolder: 02 Contenido
+		lineageTag: 917574bd-0431-0578-fb79-70bf54ffceeb
+
+	measure '% Películas de más de 2 h' = DIVIDE ( [Películas de más de 2 h], [Películas] )
+		formatString: 0%
+		displayFolder: 02 Contenido
+		lineageTag: 7bebf8fd-db93-6424-7d0d-f576cf4fca31
+
+	measure 'Temporadas promedio' = AVERAGE ( fact_titles[seasons] )
+		formatString: 0.0
+		displayFolder: 02 Contenido
+		lineageTag: 0e2ce138-0418-8ef1-0b64-b49ca0f583dd
+
+	measure '% Series de 1 temporada' = DIVIDE ( CALCULATE ( [Series], fact_titles[seasons] = 1 ), [Series] )
+		formatString: 0%
+		displayFolder: 02 Contenido
+		lineageTag: aeb46aba-aa75-f4ae-3bcb-064877dcfa67
+
+	measure '% Contenido adulto' = DIVIDE ( CALCULATE ( [Total Títulos], fact_titles[audience] = "Adultos" ), [Total Títulos] )
+		formatString: 0%
+		displayFolder: 02 Contenido
+		lineageTag: 26bc44a6-657c-0ab1-f571-d936cf1aa7b1
+
+	/// Años entre el estreno y la llegada a Netflix.
+	measure 'Años promedio hasta Netflix' = AVERAGE ( fact_titles[years_to_netflix] )
+		formatString: 0.0
+		displayFolder: 02 Contenido
+		lineageTag: 5537c127-af31-af79-400a-3687cee0b269
+
+	measure '% Estrenados desde 2015' = DIVIDE ( CALCULATE ( [Total Títulos], fact_titles[release_year] >= 2015 ), [Total Títulos] )
+		formatString: 0%
+		displayFolder: 02 Contenido
+		lineageTag: bf977f0c-e417-0951-69a0-1d5d475af7fb
+
+	/// Títulos con fecha de alta; se filtra con dim_calendar.
+	measure 'Títulos añadidos' = CALCULATE ( [Total Títulos], NOT ISBLANK ( fact_titles[date_added] ) )
+		formatString: #,0
+		displayFolder: 03 Tiempo
+		lineageTag: 39ac8a0b-41b1-8c6f-4fcc-ec62386a62ba
+
+	measure 'Títulos añadidos año anterior' = CALCULATE ( [Títulos añadidos], SAMEPERIODLASTYEAR ( dim_calendar[date] ) )
+		formatString: #,0
+		displayFolder: 03 Tiempo
+		lineageTag: 9a00c624-8910-6793-7bbe-b1f696e8ce29
+
+	measure 'Crecimiento YoY %' = DIVIDE ( [Títulos añadidos] - [Títulos añadidos año anterior], [Títulos añadidos año anterior] )
+		formatString: 0.0%
+		displayFolder: 03 Tiempo
+		lineageTag: 690c417d-599f-8e21-63d4-ad9733e326d8
+
+	measure 'Catálogo acumulado' = CALCULATE ( [Títulos añadidos], FILTER ( ALL ( dim_calendar[date] ), dim_calendar[date] <= MAX ( dim_calendar[date] ) ) )
+		formatString: #,0
+		displayFolder: 03 Tiempo
+		lineageTag: 4a14ce24-d676-d7f0-7908-26d7c1098477
+
+	measure '% Añadidos en viernes' = DIVIDE ( CALCULATE ( [Títulos añadidos], dim_calendar[weekday_num] = 5 ), [Títulos añadidos] )
+		formatString: 0%
+		displayFolder: 04 Hallazgos
+		lineageTag: e8db74fc-1aad-283a-03c8-76be5d0ae38c
+
+	measure '% Añadidos el día 1' = DIVIDE ( CALCULATE ( [Títulos añadidos], dim_calendar[day] = 1 ), [Títulos añadidos] )
+		formatString: 0%
+		displayFolder: 04 Hallazgos
+		lineageTag: 8580d79a-52b1-9e59-885c-825a970c70fb
+
+	/// Títulos con país conocido que no incluyen a EE. UU.
+	measure '% Fuera de EE. UU.' =
+			VAR ConPais = CALCULATE ( DISTINCTCOUNT ( bridge_title_country[show_id] ), bridge_title_country[country] <> "Desconocido" )
+			VAR DeEEUU = CALCULATE ( DISTINCTCOUNT ( bridge_title_country[show_id] ), bridge_title_country[country] = "United States" )
+			RETURN DIVIDE ( ConPais - DeEEUU, ConPais )
+		formatString: 0%
+		displayFolder: 04 Hallazgos
+		lineageTag: 5f526772-c047-54d9-c22e-4df284df1c2b
+
+	measure 'Títulos Top 10 País' = IF ( RANKX ( ALLSELECTED ( dim_country[country] ), [Total Títulos], , DESC, DENSE ) <= 10, [Total Títulos] )
+		formatString: #,0
+		displayFolder: 05 Top N
+		lineageTag: ddd6a7c6-137e-e82a-add5-0db15fc03a44
+
+	measure 'Títulos Top 10 Género' = IF ( RANKX ( ALLSELECTED ( dim_genre[genre] ), [Total Títulos], , DESC, DENSE ) <= 10, [Total Títulos] )
+		formatString: #,0
+		displayFolder: 05 Top N
+		lineageTag: a223b900-7f8b-0d92-5bd5-808193bab115
+
+	measure 'Títulos Top 10 Director' = IF ( RANKX ( ALLSELECTED ( dim_director[director] ), [Total Títulos], , DESC, SKIP ) <= 10, [Total Títulos] )
+		formatString: #,0
+		displayFolder: 05 Top N
+		lineageTag: d547ea81-26e2-23b5-36e1-ea7f7bae362d
+
+	measure 'Títulos Top 10 Actor' = IF ( RANKX ( ALLSELECTED ( dim_actor[actor] ), [Total Títulos], , DESC, SKIP ) <= 10, [Total Títulos] )
+		formatString: #,0
+		displayFolder: 05 Top N
+		lineageTag: f0241836-c6cd-69af-24ea-8052ade3eac6
+
+	measure 'Subtítulo filtros' = IF ( ISFILTERED ( fact_titles ) || ISCROSSFILTERED ( fact_titles ), "con los filtros", "en el catálogo" )
+		displayFolder: 06 Textos
+		lineageTag: e81fbb07-f76f-a5aa-d84a-5079641cd05f
+
+	partition _Measures = m
+		mode: import
+		source =
+				let
+					Origen = #table(type table [Medidas = text], {})
+				in
+					Origen
+
+	annotation PBI_ResultType = Table

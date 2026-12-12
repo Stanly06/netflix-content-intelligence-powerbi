@@ -1,0 +1,20 @@
+table dim_genre
+	lineageTag: 21fca9c4-3f5d-73c7-4ac1-61fe0b5027e0
+
+	column genre
+		dataType: string
+		lineageTag: 52985670-ea95-6932-0fe5-a6b3e866c36f
+		summarizeBy: none
+		sourceColumn: genre
+
+	partition dim_genre = m
+		mode: import
+		source =
+				let
+					Origen = Csv.Document(Web.Contents(pRutaDatos & "dim_genre.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+					Encabezados = Table.PromoteHeaders(Origen, [PromoteAllScalars = true]),
+					Tipos = Table.TransformColumnTypes(Encabezados, {{"genre", type text}}, "en-US")
+				in
+					Tipos
+
+	annotation PBI_ResultType = Table

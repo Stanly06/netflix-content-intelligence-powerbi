@@ -1,0 +1,28 @@
+table bridge_title_genre
+	lineageTag: acb68d6c-6d24-0b59-34fd-99116580aad2
+
+	column show_id
+		dataType: string
+		isHidden
+		lineageTag: ce0b0b85-0189-5b58-2081-fb0b7540fe7d
+		summarizeBy: none
+		sourceColumn: show_id
+
+	column genre
+		dataType: string
+		isHidden
+		lineageTag: 9303830d-cae8-9fff-dccd-5cb11adc00c0
+		summarizeBy: none
+		sourceColumn: genre
+
+	partition bridge_title_genre = m
+		mode: import
+		source =
+				let
+					Origen = Csv.Document(Web.Contents(pRutaDatos & "bridge_title_genre.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+					Encabezados = Table.PromoteHeaders(Origen, [PromoteAllScalars = true]),
+					Tipos = Table.TransformColumnTypes(Encabezados, {{"show_id", type text}, {"genre", type text}}, "en-US")
+				in
+					Tipos
+
+	annotation PBI_ResultType = Table

@@ -11,12 +11,14 @@ for c in ["type", "title", "director", "cast", "country", "date_added", "rating"
     d[c] = d[c].astype("string").str.strip()
 
 # Fechas
+d["description"] = d["description"].str.replace(r"\s+", " ", regex=True).str.strip()
 d["date_added"] = pd.to_datetime(d["date_added"], format="%B %d, %Y", errors="coerce")
 
 # Duración separada en minutos (películas) y temporadas (series)
 num = d["duration"].str.extract(r"(\d+)")[0].astype("Int64")
 d["duration_min"] = num.where(d["type"] == "Movie")
 d["seasons"] = num.where(d["type"] == "TV Show")
+d["duration_bin"] = (d["duration_min"] // 10 * 10).clip(upper=200).astype("Int64")
 
 # Clasificación -> público
 audience = {
@@ -35,7 +37,7 @@ d.loc[d["years_to_netflix"] < 0, "years_to_netflix"] = pd.NA  # errores de orige
 d["type_es"] = d["type"].map({"Movie": "Película", "TV Show": "Serie"})
 
 fact = d[["show_id", "title", "type", "type_es", "rating", "audience", "release_year",
-          "date_added", "year_added", "years_to_netflix", "duration_min", "seasons", "description"]]
+          "date_added", "year_added", "years_to_netflix", "duration_min", "duration_bin", "seasons", "description"]]
 fact.to_csv(OUT / "fact_titles.csv", index=False, date_format="%Y-%m-%d")
 
 

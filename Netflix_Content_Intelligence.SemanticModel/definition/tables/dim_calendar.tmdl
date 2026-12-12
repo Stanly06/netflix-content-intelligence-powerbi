@@ -1,0 +1,77 @@
+table dim_calendar
+	lineageTag: b6ffd456-ddc3-3cd3-2894-3437fc9a0158
+	dataCategory: Time
+
+	column date
+		dataType: dateTime
+		isHidden
+		isKey
+		formatString: dd/mm/yyyy
+		lineageTag: 98e5b355-ec2a-c256-5659-36f5108a9a74
+		summarizeBy: none
+		sourceColumn: date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column year
+		dataType: int64
+		formatString: 0
+		lineageTag: 029dc083-adc4-06b4-e6bb-f7ac93d7a3c6
+		summarizeBy: none
+		sourceColumn: year
+
+	column month_num
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: fc94e37b-1d96-f912-b95b-f631ff40e24d
+		summarizeBy: none
+		sourceColumn: month_num
+
+	column month
+		dataType: string
+		lineageTag: 3a9eb5df-0b6f-c66a-40a9-c97189b7c7f0
+		summarizeBy: none
+		sourceColumn: month
+		sortByColumn: month_num
+
+	column year_month
+		dataType: string
+		lineageTag: 49e3a42b-efb1-7d01-2bfb-28524d17cb1d
+		summarizeBy: none
+		sourceColumn: year_month
+
+	column weekday_num
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: ddd15993-feb2-1c83-26c8-1e043d9a2451
+		summarizeBy: none
+		sourceColumn: weekday_num
+
+	column weekday
+		dataType: string
+		lineageTag: 1b3a28d3-1ee9-d692-4bf5-019249c6abb5
+		summarizeBy: none
+		sourceColumn: weekday
+		sortByColumn: weekday_num
+
+	column day
+		dataType: int64
+		formatString: 0
+		lineageTag: b1f160f5-4524-6012-e32b-bd0186ae9b95
+		summarizeBy: none
+		sourceColumn: day
+
+	partition dim_calendar = m
+		mode: import
+		source =
+				let
+					Origen = Csv.Document(Web.Contents(pRutaDatos & "dim_calendar.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+					Encabezados = Table.PromoteHeaders(Origen, [PromoteAllScalars = true]),
+					VaciosANulo = Table.ReplaceValue(Encabezados, "", null, Replacer.ReplaceValue, {"date", "year", "month_num", "weekday_num", "day"}),
+					Tipos = Table.TransformColumnTypes(VaciosANulo, {{"date", type date}, {"year", Int64.Type}, {"month_num", Int64.Type}, {"month", type text}, {"year_month", type text}, {"weekday_num", Int64.Type}, {"weekday", type text}, {"day", Int64.Type}}, "en-US")
+				in
+					Tipos
+
+	annotation PBI_ResultType = Table

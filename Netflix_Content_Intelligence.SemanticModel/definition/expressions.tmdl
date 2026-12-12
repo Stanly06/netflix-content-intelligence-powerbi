@@ -1,0 +1,5 @@
+expression pRutaDatos = "https://raw.githubusercontent.com/Stanly06/netflix-content-intelligence-powerbi/main/data/model/" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: eca07335-a33c-5aeb-5e1b-c7c98b4b9d80
+
+	annotation PBI_ResultType = Text
+

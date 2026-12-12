@@ -1,0 +1,28 @@
+table bridge_title_actor
+	lineageTag: db63668e-4bf0-65fe-ba99-47543ae9f939
+
+	column show_id
+		dataType: string
+		isHidden
+		lineageTag: 3fd8a1f0-6139-c1b5-b8e0-bfe920673fd5
+		summarizeBy: none
+		sourceColumn: show_id
+
+	column actor
+		dataType: string
+		isHidden
+		lineageTag: b5e53d92-1fe9-53d8-2e5f-77cd59ae5ac4
+		summarizeBy: none
+		sourceColumn: actor
+
+	partition bridge_title_actor = m
+		mode: import
+		source =
+				let
+					Origen = Csv.Document(Web.Contents(pRutaDatos & "bridge_title_actor.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+					Encabezados = Table.PromoteHeaders(Origen, [PromoteAllScalars = true]),
+					Tipos = Table.TransformColumnTypes(Encabezados, {{"show_id", type text}, {"actor", type text}}, "en-US")
+				in
+					Tipos
+
+	annotation PBI_ResultType = Table

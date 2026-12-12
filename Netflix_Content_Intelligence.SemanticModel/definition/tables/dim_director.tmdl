@@ -1,0 +1,20 @@
+table dim_director
+	lineageTag: 6c3edbd6-4ae6-01fa-0caf-f967931a6d59
+
+	column director
+		dataType: string
+		lineageTag: a4b20530-f7e0-cb79-eb46-efb09d049a8e
+		summarizeBy: none
+		sourceColumn: director
+
+	partition dim_director = m
+		mode: import
+		source =
+				let
+					Origen = Csv.Document(Web.Contents(pRutaDatos & "dim_director.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+					Encabezados = Table.PromoteHeaders(Origen, [PromoteAllScalars = true]),
+					Tipos = Table.TransformColumnTypes(Encabezados, {{"director", type text}}, "en-US")
+				in
+					Tipos
+
+	annotation PBI_ResultType = Table

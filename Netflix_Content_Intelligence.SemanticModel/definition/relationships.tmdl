@@ -1,0 +1,39 @@
+relationship e59bb43c-2dc2-1a02-cafe-f643609823d4
+	crossFilteringBehavior: bothDirections
+	fromColumn: bridge_title_country.show_id
+	toColumn: fact_titles.show_id
+
+relationship f593fd18-8045-0cce-8bc4-db0a5627d8d4
+	fromColumn: bridge_title_country.country
+	toColumn: dim_country.country
+
+relationship c7928471-7383-41a3-e2b0-86d80f2a1179
+	crossFilteringBehavior: bothDirections
+	fromColumn: bridge_title_genre.show_id
+	toColumn: fact_titles.show_id
+
+relationship 81e2745a-1d33-29f8-48ae-fbc31e7aa83e
+	fromColumn: bridge_title_genre.genre
+	toColumn: dim_genre.genre
+
+relationship cb70b211-9932-4d3e-7a10-2a14cb2f318d
+	crossFilteringBehavior: bothDirections
+	fromColumn: bridge_title_director.show_id
+	toColumn: fact_titles.show_id
+
+relationship 808d8e60-6cf1-597f-3290-5f0127ec802b
+	fromColumn: bridge_title_director.director
+	toColumn: dim_director.director
+
+relationship 7c91d367-8ee8-44e1-aadb-e8f5281560e9
+	crossFilteringBehavior: bothDirections
+	fromColumn: bridge_title_actor.show_id
+	toColumn: fact_titles.show_id
+
+relationship c05371ea-0983-c776-dcaf-c83554a6dccb
+	fromColumn: bridge_title_actor.actor
+	toColumn: dim_actor.actor
+
+relationship 6c38e06b-33bb-a972-ba2b-4b7423c193cb
+	fromColumn: fact_titles.date_added
+	toColumn: dim_calendar.date
