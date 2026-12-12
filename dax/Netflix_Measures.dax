@@ -1,0 +1,128 @@
+// =============================================================
+//  Netflix Content Intelligence – Medidas DAX
+//  Crea una tabla vacía llamada _Medidas (Inicio > Escribir datos)
+//  y pega cada medida con "Nueva medida".
+// =============================================================
+
+// ---------- KPIs principales ----------
+Total Títulos =
+DISTINCTCOUNT ( fact_titles[show_id] )
+
+Películas =
+CALCULATE ( [Total Títulos], fact_titles[type] = "Movie" )
+
+Series =
+CALCULATE ( [Total Títulos], fact_titles[type] = "TV Show" )
+
+% Películas =
+DIVIDE ( [Películas], [Total Títulos] )
+
+% Series =
+DIVIDE ( [Series], [Total Títulos] )
+
+Países =
+CALCULATE (
+    DISTINCTCOUNT ( bridge_title_country[country] ),
+    bridge_title_country[country] <> "Desconocido"
+)
+
+Géneros =
+DISTINCTCOUNT ( bridge_title_genre[genre] )
+
+Directores =
+DISTINCTCOUNT ( bridge_title_director[director] )
+
+Actores =
+DISTINCTCOUNT ( bridge_title_actor[actor] )
+
+// ---------- Contenido ----------
+Duración media películas (min) =
+AVERAGE ( fact_titles[duration_min] )
+
+Temporadas promedio =
+AVERAGE ( fact_titles[seasons] )
+
+% Series de 1 temporada =
+DIVIDE (
+    CALCULATE ( [Series], fact_titles[seasons] = 1 ),
+    [Series]
+)
+
+% Contenido adulto =
+DIVIDE (
+    CALCULATE ( [Total Títulos], fact_titles[audience] = "Adultos" ),
+    [Total Títulos]
+)
+
+Años promedio hasta Netflix =
+AVERAGE ( fact_titles[years_to_netflix] )
+
+% Estrenos recientes (≤1 año) =
+DIVIDE (
+    CALCULATE ( [Total Títulos], fact_titles[years_to_netflix] <= 1 ),
+    CALCULATE ( [Total Títulos], NOT ISBLANK ( fact_titles[years_to_netflix] ) )
+)
+
+// ---------- Tiempo (usar con dim_calendar) ----------
+// Requiere la relación activa dim_calendar[date] 1 -> * fact_titles[date_added]
+Títulos añadidos =
+CALCULATE ( [Total Títulos], NOT ISBLANK ( fact_titles[date_added] ) )
+
+Títulos añadidos año anterior =
+CALCULATE ( [Títulos añadidos], SAMEPERIODLASTYEAR ( dim_calendar[date] ) )
+
+Crecimiento YoY % =
+DIVIDE ( [Títulos añadidos] - [Títulos añadidos año anterior], [Títulos añadidos año anterior] )
+
+Catálogo acumulado =
+CALCULATE (
+    [Títulos añadidos],
+    FILTER ( ALL ( dim_calendar[date] ), dim_calendar[date] <= MAX ( dim_calendar[date] ) )
+)
+
+// ---------- Rankings y textos dinámicos ----------
+Ranking País =
+IF (
+    HASONEVALUE ( dim_country[country] ),
+    RANKX ( ALL ( dim_country[country] ), [Total Títulos], , DESC, DENSE )
+)
+
+Género principal =
+FIRSTNONBLANK (
+    TOPN ( 1, VALUES ( dim_genre[genre] ), [Total Títulos], DESC ),
+    1
+)
+
+Título del reporte =
+"Catálogo de Netflix · " & FORMAT ( [Total Títulos], "#,0" ) & " títulos en "
+    & FORMAT ( [Países], "0" ) & " países"
+
+// ---------- Hallazgos (para las tarjetas de insights) ----------
+% Añadidos en viernes =
+DIVIDE (
+    CALCULATE ( [Títulos añadidos], dim_calendar[weekday_num] = 5 ),
+    [Títulos añadidos]
+)
+
+% Añadidos el día 1 =
+DIVIDE (
+    CALCULATE ( [Títulos añadidos], dim_calendar[day] = 1 ),
+    [Títulos añadidos]
+)
+
+% Fuera de EE. UU. =
+VAR ConPais =
+    CALCULATE ( DISTINCTCOUNT ( bridge_title_country[show_id] ), bridge_title_country[country] <> "Desconocido" )
+VAR DeEEUU =
+    CALCULATE ( DISTINCTCOUNT ( bridge_title_country[show_id] ), bridge_title_country[country] = "United States" )
+RETURN
+    DIVIDE ( ConPais - DeEEUU, ConPais )
+
+Películas de más de 2 h =
+CALCULATE ( [Películas], fact_titles[duration_min] > 120 )
+
+% Películas de más de 2 h =
+DIVIDE ( [Películas de más de 2 h], [Películas] )
+
+% Estrenados desde 2015 =
+DIVIDE ( CALCULATE ( [Total Títulos], fact_titles[release_year] >= 2015 ), [Total Títulos] )
